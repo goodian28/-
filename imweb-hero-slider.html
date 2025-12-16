@@ -1,0 +1,193 @@
+<!-- 아임웹 Hero 슬라이드 위젯 -->
+<!-- 이미지 URL만 수정하여 사용하세요 -->
+
+<style>
+/* Hero Slider Container */
+.hero-slider {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  overflow: hidden;
+}
+
+/* 슬라이드 아이템 */
+.hero-slider .slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.hero-slider .slide.active {
+  opacity: 1;
+}
+
+.hero-slider .slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* 슬라이드 인디케이터 (선택사항) */
+.hero-slider .indicators {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.hero-slider .indicators .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: background 0.3s ease;
+  border: none;
+  padding: 0;
+}
+
+.hero-slider .indicators .dot.active {
+  background: rgba(255, 255, 255, 1);
+}
+
+.hero-slider .indicators .dot:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* 반응형 - 태블릿 */
+@media (max-width: 1024px) {
+  .hero-slider {
+    height: 500px;
+  }
+}
+
+/* 반응형 - 모바일 */
+@media (max-width: 768px) {
+  .hero-slider {
+    height: 400px;
+  }
+
+  .hero-slider .indicators .dot {
+    width: 10px;
+    height: 10px;
+  }
+}
+</style>
+
+<div class="hero-slider" id="heroSlider">
+  <!-- 슬라이드 1 -->
+  <div class="slide active">
+    <img src="https://picsum.photos/1920/600?random=1" alt="슬라이드 1">
+  </div>
+
+  <!-- 슬라이드 2 -->
+  <div class="slide">
+    <img src="https://picsum.photos/1920/600?random=2" alt="슬라이드 2">
+  </div>
+
+  <!-- 슬라이드 3 -->
+  <div class="slide">
+    <img src="https://picsum.photos/1920/600?random=3" alt="슬라이드 3">
+  </div>
+
+  <!-- 슬라이드 4 -->
+  <div class="slide">
+    <img src="https://picsum.photos/1920/600?random=4" alt="슬라이드 4">
+  </div>
+
+  <!-- 슬라이드 5 -->
+  <div class="slide">
+    <img src="https://picsum.photos/1920/600?random=5" alt="슬라이드 5">
+  </div>
+
+  <!-- 인디케이터 (점) -->
+  <div class="indicators">
+    <button class="dot active" data-index="0" aria-label="슬라이드 1"></button>
+    <button class="dot" data-index="1" aria-label="슬라이드 2"></button>
+    <button class="dot" data-index="2" aria-label="슬라이드 3"></button>
+    <button class="dot" data-index="3" aria-label="슬라이드 4"></button>
+    <button class="dot" data-index="4" aria-label="슬라이드 5"></button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 슬라이더 설정
+  const SLIDE_INTERVAL = 2000; // 2초 간격
+  const FADE_DURATION = 1000;  // 페이드 시간 (CSS와 일치)
+
+  // DOM 요소
+  const slider = document.getElementById('heroSlider');
+  const slides = slider.querySelectorAll('.slide');
+  const dots = slider.querySelectorAll('.dot');
+  const totalSlides = slides.length;
+
+  let currentIndex = 0;
+  let intervalId = null;
+
+  // 특정 슬라이드로 이동
+  function goToSlide(index) {
+    // 현재 슬라이드 비활성화
+    slides[currentIndex].classList.remove('active');
+    dots[currentIndex].classList.remove('active');
+
+    // 새 슬라이드 활성화
+    currentIndex = index;
+    slides[currentIndex].classList.add('active');
+    dots[currentIndex].classList.add('active');
+  }
+
+  // 다음 슬라이드로 이동
+  function nextSlide() {
+    const nextIndex = (currentIndex + 1) % totalSlides;
+    goToSlide(nextIndex);
+  }
+
+  // 자동 재생 시작
+  function startAutoPlay() {
+    if (intervalId) return;
+    intervalId = setInterval(nextSlide, SLIDE_INTERVAL);
+  }
+
+  // 자동 재생 중지
+  function stopAutoPlay() {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  }
+
+  // 인디케이터 클릭 이벤트
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      const index = parseInt(this.getAttribute('data-index'));
+      if (index !== currentIndex) {
+        stopAutoPlay();
+        goToSlide(index);
+        startAutoPlay();
+      }
+    });
+  });
+
+  // 마우스 호버시 일시정지 (선택사항)
+  slider.addEventListener('mouseenter', stopAutoPlay);
+  slider.addEventListener('mouseleave', startAutoPlay);
+
+  // 터치 디바이스 지원
+  slider.addEventListener('touchstart', stopAutoPlay);
+  slider.addEventListener('touchend', function() {
+    setTimeout(startAutoPlay, 1000);
+  });
+
+  // 슬라이더 시작
+  startAutoPlay();
+})();
+</script>
